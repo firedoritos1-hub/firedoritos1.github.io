@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dra.Rata 🐭</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #ffecd2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            color: #fff;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 3em;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            font-weight: normal;
+            letter-spacing: 3px;
+        }
+
+        .subtitle {
+            color: #fff;
+            text-align: center;
+            font-size: 1.2em;
+            margin-bottom: 50px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            font-style: italic;
+        }
+
+        .container {
+            position: relative;
+            max-width: 1400px;
+            width: 100%;
+            height: 800px;
+        }
+
+        .envelope-container {
+            position: absolute;
+            perspective: 1000px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-container:hover {
+            transform: translateY(-10px) scale(1.05);
+            z-index: 100;
+        }
+
+        .envelope-wrapper {
+            width: 200px;
+            height: 130px;
+            margin: 0 auto;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: all 0.5s ease;
+        }
+
+        .envelope-front {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffeaa7, #fdcb6e);
+            border: 3px solid #e17055;
+            border-radius: 10px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+        }
+
+        .envelope-top {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 100px solid transparent;
+            border-right: 100px solid transparent;
+            border-bottom: 65px solid #e17055;
+            top: 0;
+            left: 0;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.2));
+            transform-origin: top center;
+            transition: transform 0.5s ease;
+            z-index: 10;
+        }
+
+        .envelope-container.opened .envelope-top {
+            transform: rotateX(180deg);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .letter-sheet {
+            background: linear-gradient(to bottom, #fff, #fffbf0);
+            width: 100%;
+            max-width: 600px;
+            max-height: 85vh;
+            border-radius: 15px;
+            padding: 50px 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow-y: auto;
+            animation: slideUp 0.5s ease;
+            border: 3px solid #ffd700;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background: #e17055;
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .close-btn:hover {
+            background: #d63031;
+            transform: rotate(90deg);
+        }
+
+        .letter-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed #e17055;
+        }
+
+        .letter-header h2 {
+            color: #d63031;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .letter-header .date {
+            color: #666;
+            font-style: italic;
+            font-size: 1em;
+        }
+
+        .letter-body {
+            color: #333;
+            line-height: 1.8;
+            font-size: 1.15em;
+            text-align: justify;
+            margin-bottom: 30px;
+        }
+
+        .letter-body p {
+            margin-bottom: 20px;
+        }
+
+        .letter-footer {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 2px dashed #e17055;
+        }
+
+        .letter-footer .signature {
+            font-size: 2em;
+            color: #d63031;
+            margin-top: 10px;
+        }
+
+        .decorative-hearts {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            font-size: 1.5em;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .container {
+                height: 1600px;
+            }
+
+            .envelope-wrapper {
+                width: 160px;
+                height: 110px;
+            }
+
+            .envelope-top {
+                border-left: 80px solid transparent;
+                border-right: 80px solid transparent;
+                border-bottom: 55px solid #e17055;
+            }
+
+            .letter-sheet {
+                padding: 40px 25px;
+            }
+
+            .letter-header h2 {
+                font-size: 2em;
+            }
+
+            .letter-body {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Mensajes especiales para mi Especial 💌</h1>
+    <p class="subtitle">Selecciona cualquier carta mascotita, psdt: alerta de cringe ⚠️, psdt x2: Estoy siendo sincero conlo que estoy escribiendo, te lo digo poque te conozco de especial y diras que es floreo o que esta hecho con IA⚠️ </p>
+
+    <div class="container" id="envelopeContainer"></div>
+
+    <audio id="backgroundMusic" loop autoplay>
+        <source src="Jean Pi - Friendzone (Official Video)_[cut_208sec].mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="modal" id="modal">
+        <div class="letter-sheet">
+            <button class="close-btn" onclick="closeModal()">×</button>
+            <div class="letter-header">
+                <h2 id="letterTitle">Título</h2>
+            </div>
+            <div class="letter-body" id="letterBody">
+                <p>Contenido del mensaje...</p>
+            </div>
+            <div class="decorative-hearts">
+                <span>💕</span>
+                <span>✨</span>
+                <span>💖</span>
+                <span>✨</span>
+                <span>💕</span>
+            </div>
+            <div class="letter-footer">
+                <p>1 4 3</p>
+                <p class="signature">🐭</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const messages = [
+            {
+                icon: "",
+                title: "Tu voz",
+                text: "Dices que no te gusta tu voz. Si supieras lo que me pasa cuando te escucho, me deja tonto cada vez lo oigo, me pongo muy pero muy morado y haces sacar mi sonrisa de mongol ofvkfgb. "
+            },
+            {
+                icon: "",
+                title: "Tu presencia",
+                text: "Aunque no estemos cerca.. cuando hablamos por chat y por llamada, se siente muy bonito la verdad, se me olvida todo, ahora imaginate si te llego a ver en persona, lit kgue porque me volvere mas mongol afvgbfgsedf."
+            },
+            {
+                icon: "",
+                title: "Siempre en mi Mente",
+                text: "Este haciendo lo que sea terminas apareciendo en mis pensamientos xd, No me molesta, al contrario me sale la sonrisita sjngfjdh y es bonito sentir eso."
+            },
+            {
+                icon: "",
+                title: "Eres Inteligente y Especial",
+                text: "Enserio se nota el esfuerzo que le pones a tus estudios (aunque dijiste que no das al 100% como en el colegio), pero de mi perspectiva si lo estas dando todo, eso te hace muy especial 💖🐭"
+            },
+            {
+                icon: "",
+                title: "Simplemente tú",
+                text: "Tienes una forma de ser que me atrapa, sin que hagas nada especial. cada dia me gusta saber un poco mas de ti, conocerte mas, entenderte mas (NO PIENSES QUE ES FLOREO PORQUE TE MANDO A LOS CHAMOS)"
+            },
+            {
+                icon: "",
+                title: "Me gustas",
+                text: "Ya te lo dije antes, que me gustas, pero mas alla de eso, me importas un monton. Me encanta poder hablar contigo, en serio, se siente bonito."
+            },
+            {
+                icon: "",
+                title: "Perdon",
+                text: "Lo de la madrugada lo pense despues y me dio cosa, porque no queria que lo tomaras mal. Perdon si lo que dije te incomodo, no fue mi intencion (yo soy el rarito), Enserio te quiero y te tengo mucho cariño, lo ultimo que quiero es que algo que diga te haga sentir rara, me importas y mucho,  si algun dia no estas bien o te pasa algo, quiero que sepas que me vas a tener ahi o a CICI u capybara..... Y repito TE QUIERO MUCHO MASCOTITA 💖✨🫂"
+            }
+        ];
+
+        const positions = [
+            { top: '5%', left: '8%', rotation: -12 },
+            { top: '12%', left: '40%', rotation: 8 },
+            { top: '8%', left: '72%', rotation: -6 },
+            { top: '42%', left: '12%', rotation: 10 },
+            { top: '48%', left: '58%', rotation: -8 },
+            { top: '72%', left: '5%', rotation: 5 },
+            { top: '70%', left: '68%', rotation: -10 }
+        ];
+
+        const container = document.getElementById('envelopeContainer');
+        const modal = document.getElementById('modal');
+        const music = document.getElementById('backgroundMusic');
+
+        // Intentar reproducir la música automáticamente
+        document.addEventListener('DOMContentLoaded', () => {
+            music.play().catch(e => {
+                // Si falla el autoplay, intentar reproducir al primer click
+                document.body.addEventListener('click', () => {
+                    music.play();
+                }, { once: true });
+            });
+        });
+
+        messages.forEach((message, index) => {
+            const envelopeContainer = document.createElement('div');
+            envelopeContainer.className = 'envelope-container';
+            envelopeContainer.style.top = positions[index].top;
+            envelopeContainer.style.left = positions[index].left;
+            envelopeContainer.style.transform = `rotate(${positions[index].rotation}deg)`;
+            envelopeContainer.style.zIndex = index + 1;
+
+            envelopeContainer.innerHTML = `
+                <div class="envelope-wrapper">
+                    <div class="envelope-top"></div>
+                    <div class="envelope-front">
+                        ${message.icon}
+                    </div>
+                </div>
+            `;
+
+            envelopeContainer.addEventListener('click', () => {
+                envelopeContainer.classList.add('opened');
+                setTimeout(() => {
+                    openModal(message);
+                    setTimeout(() => {
+                        envelopeContainer.classList.remove('opened');
+                    }, 300);
+                }, 500);
+            });
+
+            container.appendChild(envelopeContainer);
+        });
+
+        function openModal(message) {
+            document.getElementById('letterTitle').textContent = message.title;
+            document.getElementById('letterBody').innerHTML = `<p>${message.text}</p>`;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('active')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+
+</html>
